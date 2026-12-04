@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+{% block title %}Patient Dashboard - LifeTwin AI{% endblock %}
+{% block extra_head %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+{% endblock %}
+{% block content %}
+{% set pill_map = {'Healthy':'pill-healthy','Low Risk':'pill-low','Moderate Risk':'pill-moderate','High Risk':'pill-high'} %}
+
+<div class="dash-header">
+  <div class="container">
+    <div>
+      <h2 style="color:#fff; margin-bottom:2px;">Welcome, {{ user.name }}</h2>
+      <p class="muted" style="color:#9FB3B8; margin:0;">Here's your health summary today.</p>
+    </div>
+    <a href="{{ url_for('health_data_entry') }}" class="btn btn-primary">+ Log Vitals</a>
+  </div>
+</div>
+
+<div class="container" style="margin-top:-40px; margin-bottom:60px;">
+
+  <div class="grid grid-4">
+    <div class="card text-center">
+      <p class="muted" style="font-size:.8rem;">AI Health Score</p>
+      {% if latest_pred %}
+      <div class="score-ring" style="--pct:{{ latest_pred['health_score'] }}%; margin:10px auto;">
+        <div class="val">{{ latest_pred['health_score'] }}</div>
+      </div>
+      {% else %}
+      <p class="muted" style="font-size:.85rem;">No data yet</p>
+      {% endif %}
+    </div>
+    <div class="card">
+      <p class="muted" style="font-size:.8rem;">Current Status</p>
+      {% if latest_pred %}
+        <span class="pill {{ pill_map.get(latest_pred['risk_level'],'pill-low') }}" style="margin-top:8px;">{{ latest_pred['risk_level'] }}</span>
+        <p class="muted" style="font-size:.78rem; margin-top:10px;">Confidence: {{ latest_pred['confidence'] }}%</p>
+      {% else %}
+        <p class="muted" style="font-size:.85rem;">Log your vitals to get started</p>
+      {% endif %}
+    </div>
+    <div class="card">
+      <p class="muted" style="font-size:.8rem;">Total Records</p>
+      <p style="font-size:1.8rem; font-weight:700; font-family:var(--font-mono); margin:6px 0;">{{ records|length }}</p>
+    </div>
+    <div class="card">
+      <p class="muted" style="font-size:.8rem;">Active Alerts</p>
+      <p style="font-size:1.8rem; font-weight:700; font-family:var(--font-mono); margin:6px 0; color:var(--coral);">{{ alert_history|length }}</p>
+    </div>
+  </div>
+
+  {% if records %}
+  {% set r = records[0] %}
+  <h4 style="margin-top:34px;">Recent Vitals</h4>
+  <div class="grid grid-4">
+    <div class="vitals-widget"><div class="icon">&#10084;</div><div><div class="value">{{ r['heart_rate'] }}<span class="unit"> bpm</span></div><div class="unit">Heart Rate</div></div></div>
+    <div class="vitals-widget"><div class="icon">&#128167;</div><div><div class="value">{{ r['spo2'] }}<span class="unit"> %</span></div><div class="unit">SpO&#8322;</div></div></div>
+    <div class="vitals-widget"><div class="icon">&#127991;</div><div><div class="value">{{ r['bp_systolic'] }}/{{ r['bp_diastolic'] }}</div><div class="unit">Blood Pressure</div></div></div>
+    <div class="vitals-widget"><div class="icon">&#127777;</div><div><div class="value">{{ r['temperature'] }}<span class="unit"> &deg;C</span></div><div class="unit">Temperature</div></div></div>
+    <div class="vitals-widget"><div class="icon">&#9878;</div><div><div class="value">{{ r['bmi'] }}</div><div class="unit">BMI</div></div></div>
+    <div class="vitals-widget"><div class="icon">&#128564;</div><div><div class="value">{{ r['sleep_hours'] }}<span class="unit"> hrs</span></div><div class="unit">Sleep</div></div></div>
+    <div class="vitals-widget"><div class="icon">&#128099;</div><div><div class="value">{{ r['steps_count'] }}</div><div class="unit">Steps</div></div></div>
+    <div class="vitals-widget"><div class="icon">&#128167;</div><div><div class="value">{{ r['water_intake'] }}<span class="unit"> L</span></div><div class="unit">Water Intake</div></div></div>
+  </div>
+  {% endif %}
+
+  <div class="dash-grid" style="margin-top:34px;">
+    <div>
+      <div class="chart-box">
+        <h4>Heart Rate & SpO&#8322; Trend</h4>
+        <canvas id="hrChart" height="90"></canvas>
+      </div>
+      <div class="chart-box" style="margin-top:20px;">
+        <h4>Blood Pressure Trend</h4>
+        <canvas id="bpChart" height="90"></canvas>
+      </div>
+      <div class="grid grid-2" style="margin-top:20px;">
+        <div class="chart-box">
+          <h4>Sleep Analysis</h4>
+          <canvas id="sleepChart" height="140"></canvas>
+        </div>
+        <div class="chart-box">
+          <h4>Steps Analysis</h4>
+          <canvas id="stepsChart" height="140"></canvas>
+        </div>
+      </div>
+      <div class="chart-box" style="margin-top:20px;">
+        <h4>BMI Chart</h4>
+        <canvas id="bmiChart" height="90"></canvas>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h4>Prediction History</h4>
+        {% if pred_history %}
+          {% for p in pred_history %}
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--border); font-size:.85rem;">
+            <span class="muted">{{ p['created_at'] }}</span>
+            <span class="pill {{ pill_map.get(p['risk_level'],'pill-low') }}">{{ p['risk_level'] }}</span>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p class="empty-state">No predictions yet. Log your vitals to generate one.</p>
+        {% endif %}
+      </div>
+
+      <div class="card" style="margin-top:20px;">
+        <h4>Alert History</h4>
+        {% if alert_history %}
+          {% for a in alert_history %}
+          <div style="padding:9px 0; border-bottom:1px solid var(--border); font-size:.83rem;">
+            <p style="margin:0 0 3px;">{{ a['message'] }}</p>
+            <span class="muted">{{ a['created_at'] }}</span>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p class="empty-state">No alerts recorded.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const ctxColor = '#0EA5A4', ctxColor2='#F97362', gridColor='#EEF2F1';
+Chart.defaults.font.family = 'Inter';
+Chart.defaults.color = '#5B7280';
+
+fetch("{{ url_for('chart_data', user_id=user['id']) }}")
+.then(r => r.json())
+.then(d => {
+  const opts = {responsive:true, plugins:{legend:{display:true, labels:{boxWidth:10}}}, scales:{x:{grid:{display:false}}, y:{grid:{color:gridColor}}}};
+
+  new Chart(document.getElementById('hrChart'), {type:'line', data:{labels:d.labels,
+    datasets:[{label:'Heart Rate (bpm)', data:d.heart_rate, borderColor:ctxColor, tension:.35, fill:false},
+              {label:'SpO2 (%)', data:d.spo2, borderColor:'#10B981', tension:.35, fill:false}]}, options:opts});
+
+  new Chart(document.getElementById('bpChart'), {type:'line', data:{labels:d.labels,
+    datasets:[{label:'Systolic', data:d.bp_systolic, borderColor:ctxColor2, tension:.35, fill:false},
+              {label:'Diastolic', data:d.bp_diastolic, borderColor:'#F5A524', tension:.35, fill:false}]}, options:opts});
+
+  new Chart(document.getElementById('sleepChart'), {type:'bar', data:{labels:d.labels,
+    datasets:[{label:'Sleep (hrs)', data:d.sleep_hours, backgroundColor:'#0EA5A4'}]}, options:opts});
+
+  new Chart(document.getElementById('stepsChart'), {type:'bar', data:{labels:d.labels,
+    datasets:[{label:'Steps', data:d.steps_count, backgroundColor:'#10B981'}]}, options:opts});
+
+  new Chart(document.getElementById('bmiChart'), {type:'line', data:{labels:d.labels,
+    datasets:[{label:'BMI', data:d.bmi, borderColor:'#0B1F2A', tension:.35, fill:true, backgroundColor:'rgba(14,165,164,0.08)'}]}, options:opts});
+});
+</script>
+{% endblock %}

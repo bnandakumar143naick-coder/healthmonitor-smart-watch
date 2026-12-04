@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Health Report - LifeTwin AI{% endblock %}
+{% block content %}
+{% set pill_map = {'Healthy':'pill-healthy','Low Risk':'pill-low','Moderate Risk':'pill-moderate','High Risk':'pill-high'} %}
+{% set fi = prediction['feature_importance']|from_json %}
+{% set rc = prediction['root_cause']|from_json %}
+{% set recs = prediction['recommendations']|from_json %}
+
+<div class="dash-header">
+  <div class="container">
+    <div>
+      <h2 style="color:#fff; margin-bottom:2px;">Full Health Report</h2>
+      <p class="muted" style="color:#9FB3B8; margin:0;">Record from {{ record['recorded_at'] }}</p>
+    </div>
+    <a href="{{ url_for('download_report', record_id=record['id']) }}" class="btn btn-primary">Download PDF</a>
+  </div>
+</div>
+
+<div class="container" style="margin-top:-30px; margin-bottom:60px; max-width:820px;">
+  <div class="card">
+    <h4>Health Parameters</h4>
+    <div class="grid grid-4">
+      <div><p class="muted" style="font-size:.75rem;">Heart Rate</p><p class="mono">{{ record['heart_rate'] }} bpm</p></div>
+      <div><p class="muted" style="font-size:.75rem;">Blood Pressure</p><p class="mono">{{ record['bp_systolic'] }}/{{ record['bp_diastolic'] }}</p></div>
+      <div><p class="muted" style="font-size:.75rem;">SpO&#8322;</p><p class="mono">{{ record['spo2'] }}%</p></div>
+      <div><p class="muted" style="font-size:.75rem;">Temperature</p><p class="mono">{{ record['temperature'] }}&deg;C</p></div>
+      <div><p class="muted" style="font-size:.75rem;">BMI</p><p class="mono">{{ record['bmi'] }}</p></div>
+      <div><p class="muted" style="font-size:.75rem;">Sleep</p><p class="mono">{{ record['sleep_hours'] }} hrs</p></div>
+      <div><p class="muted" style="font-size:.75rem;">Steps</p><p class="mono">{{ record['steps_count'] }}</p></div>
+      <div><p class="muted" style="font-size:.75rem;">Water Intake</p><p class="mono">{{ record['water_intake'] }} L</p></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:20px;">
+    <h4>AI Prediction</h4>
+    <span class="pill {{ pill_map.get(prediction['risk_level'],'pill-low') }}">{{ prediction['risk_level'] }}</span>
+    <p class="muted" style="margin-top:10px;">Confidence: {{ prediction['confidence'] }}% &middot; Health Score: {{ prediction['health_score'] }}/100</p>
+  </div>
+
+  <div class="card" style="margin-top:20px;">
+    <h4>Explainable AI Analysis</h4>
+    {% for f in fi %}
+    <div style="display:flex; justify-content:space-between; font-size:.85rem; padding:6px 0; border-bottom:1px solid var(--border);">
+      <span>{{ f.feature }}</span><span class="mono">{{ (f.importance*100)|round(1) }}%</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="card" style="margin-top:20px;">
+    <h4>Root Cause Analysis</h4>
+    <p style="font-weight:600;">{{ rc.main_issue }}</p>
+    <p class="muted" style="font-size:.88rem;">{{ rc.explanation }}</p>
+    <p style="font-size:.85rem;"><strong>Health impact:</strong> <span class="muted">{{ rc.health_impact }}</span></p>
+  </div>
+
+  <div class="card" style="margin-top:20px;">
+    <h4>Personalized Recommendations</h4>
+    {% for rec in recs %}
+    <p style="font-size:.88rem;"><span class="pill pill-low">{{ rec.category }}</span> {{ rec.text }}</p>
+    {% endfor %}
+  </div>
+
+  <div class="card" style="margin-top:20px;">
+    <h4>Emergency Alert History</h4>
+    {% if alert_history %}
+      <table>
+        <thead><tr><th>Date</th><th>Message</th><th>Severity</th></tr></thead>
+        <tbody>
+        {% for a in alert_history %}
+          <tr><td class="muted">{{ a['created_at'] }}</td><td>{{ a['message'] }}</td><td><span class="pill pill-high">{{ a['severity'] }}</span></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <p class="empty-state">No alerts recorded.</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Log Health Data - LifeTwin AI{% endblock %}
+{% block content %}
+<div class="dash-header">
+  <div class="container">
+    <div>
+      <h2 style="color:#fff; margin-bottom:2px;">Log your vitals</h2>
+      <p class="muted" style="color:#9FB3B8; margin:0;">Enter today's readings to get an updated AI health prediction.</p>
+    </div>
+  </div>
+</div>
+
+<div class="container" style="max-width:720px; margin-top:-30px; margin-bottom:60px;">
+  <form method="POST" class="card">
+    <h4>Vital Signs</h4>
+    <div class="grid grid-2">
+      <div class="form-group">
+        <label>Heart Rate (bpm)</label>
+        <input type="number" step="0.1" name="heart_rate" required placeholder="e.g. 72">
+      </div>
+      <div class="form-group">
+        <label>SpO&#8322; (%)</label>
+        <input type="number" step="0.1" name="spo2" required placeholder="e.g. 98">
+      </div>
+      <div class="form-group">
+        <label>Systolic BP (mmHg)</label>
+        <input type="number" step="0.1" name="bp_systolic" required placeholder="e.g. 118">
+      </div>
+      <div class="form-group">
+        <label>Diastolic BP (mmHg)</label>
+        <input type="number" step="0.1" name="bp_diastolic" required placeholder="e.g. 78">
+      </div>
+      <div class="form-group">
+        <label>Body Temperature (&deg;C)</label>
+        <input type="number" step="0.1" name="temperature" required placeholder="e.g. 36.8">
+      </div>
+      <div class="form-group">
+        <label>Weight (kg)</label>
+        <input type="number" step="0.1" name="weight" required placeholder="e.g. 68">
+      </div>
+      {% if not user.height %}
+      <div class="form-group">
+        <label>Height (cm)</label>
+        <input type="number" step="0.1" name="height" required placeholder="e.g. 172">
+      </div>
+      {% endif %}
+    </div>
+
+    <h4 style="margin-top:22px;">Lifestyle & Activity</h4>
+    <div class="grid grid-2">
+      <div class="form-group">
+        <label>Sleep Hours</label>
+        <input type="number" step="0.1" name="sleep_hours" required placeholder="e.g. 7.5">
+      </div>
+      <div class="form-group">
+        <label>Steps Count</label>
+        <input type="number" name="steps_count" required placeholder="e.g. 6500">
+      </div>
+      <div class="form-group">
+        <label>Calories Burned (kcal)</label>
+        <input type="number" step="0.1" name="calories_burned" placeholder="e.g. 320">
+      </div>
+      <div class="form-group">
+        <label>Water Intake (L)</label>
+        <input type="number" step="0.1" name="water_intake" required placeholder="e.g. 2.2">
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block" style="margin-top:12px;">Save & Run AI Prediction</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ patient.name }} - Patient Record{% endblock %}
+{% block content %}
+{% set pill_map = {'Healthy':'pill-healthy','Low Risk':'pill-low','Moderate Risk':'pill-moderate','High Risk':'pill-high'} %}
+
+<div class="dash-header">
+  <div class="container">
+    <div>
+      <h2 style="color:#fff; margin-bottom:2px;">{{ patient.name }}</h2>
+      <p class="muted" style="color:#9FB3B8; margin:0;">{{ patient.age or '-' }} yrs &middot; {{ patient.gender or '-' }} &middot; {{ patient.email }}</p>
+    </div>
+    <a href="{{ url_for('doctor_dashboard') }}" class="btn btn-light">&larr; Back to Dashboard</a>
+  </div>
+</div>
+
+<div class="container" style="margin-top:-30px; margin-bottom:60px;">
+  <div class="grid grid-2">
+    <div class="card">
+      <h4>Recent Health Records</h4>
+      <table>
+        <thead><tr><th>Date</th><th>HR</th><th>BP</th><th>SpO&#8322;</th><th>BMI</th></tr></thead>
+        <tbody>
+        {% for r in records %}
+          <tr>
+            <td class="muted">{{ r['recorded_at'] }}</td>
+            <td class="mono">{{ r['heart_rate'] }}</td>
+            <td class="mono">{{ r['bp_systolic'] }}/{{ r['bp_diastolic'] }}</td>
+            <td class="mono">{{ r['spo2'] }}</td>
+            <td class="mono">{{ r['bmi'] }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="empty-state">No records yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h4>Prediction History</h4>
+      {% for p in predictions %}
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:9px 0; border-bottom:1px solid var(--border); font-size:.85rem;">
+        <span class="muted">{{ p['created_at'] }}</span>
+        <span class="mono">{{ p['health_score'] }}/100</span>
+        <span class="pill {{ pill_map.get(p['risk_level'],'pill-low') }}">{{ p['risk_level'] }}</span>
+      </div>
+      {% else %}
+        <p class="empty-state">No predictions yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:24px;">
+    <h4>Emergency Alert History</h4>
+    <table>
+      <thead><tr><th>Date</th><th>Message</th><th>Severity</th></tr></thead>
+      <tbody>
+      {% for a in alerts %}
+        <tr>
+          <td class="muted">{{ a['created_at'] }}</td>
+          <td>{{ a['message'] }}</td>
+          <td><span class="pill pill-high">{{ a['severity'] }}</span></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="3" class="empty-state">No alerts recorded.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

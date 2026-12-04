@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}AI Prediction - LifeTwin AI{% endblock %}
+{% block content %}
+{% set pill_map = {'Healthy':'pill-healthy','Low Risk':'pill-low','Moderate Risk':'pill-moderate','High Risk':'pill-high'} %}
+{% set dot_map = {'Healthy':'dot-healthy','Low Risk':'dot-low','Moderate Risk':'dot-moderate','High Risk':'dot-high'} %}
+
+<div class="dash-header">
+  <div class="container">
+    <div>
+      <h2 style="color:#fff; margin-bottom:2px;">AI Health Prediction</h2>
+      <p class="muted" style="color:#9FB3B8; margin:0;">Based on your latest health data entry.</p>
+    </div>
+    <a href="{{ url_for('health_report', record_id=record['id']) }}" class="btn btn-light">View Full Report</a>
+  </div>
+</div>
+
+<div class="container" style="margin-top:-30px; margin-bottom:60px;">
+
+  {% if alerts %}
+  <div class="card" style="border:1.5px solid var(--coral); background:#FDEBE9; margin-bottom:24px;">
+    <h4 style="color:#D8493C;">&#9888; Emergency Alert Triggered</h4>
+    {% for a in alerts %}
+      <p style="margin:4px 0; font-size:.9rem;">{{ a.message }} <span class="pill pill-high">{{ a.severity }}</span></p>
+    {% endfor %}
+    <p class="muted" style="font-size:.82rem; margin-bottom:0;">Your doctor and emergency contact have been notified.</p>
+  </div>
+  {% endif %}
+
+  <div class="grid grid-2">
+    <div class="card">
+      <h4>Predicted Risk Level</h4>
+      <span class="pill {{ pill_map.get(risk_level,'pill-low') }}" style="font-size:1.05rem; padding:10px 20px;">
+        <span class="badge-dot {{ dot_map.get(risk_level,'dot-low') }}"></span>{{ risk_level }}
+      </span>
+      <p class="muted" style="margin-top:14px;">Confidence Score</p>
+      <div class="progress-bar"><div class="progress-fill" style="width:{{ explanation.confidence }}%;"></div></div>
+      <p class="mono" style="margin-top:6px;">{{ explanation.confidence }}%</p>
+    </div>
+
+    <div class="card text-center">
+      <h4>AI Health Score</h4>
+      <div class="score-ring" style="--pct:{{ explanation.health_score }}%; margin:14px auto;">
+        <div class="val">{{ explanation.health_score }}</div>
+      </div>
+      <p class="muted" style="font-size:.85rem;">out of 100</p>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:24px;">
+    <h4>Explainable AI &mdash; Why this prediction was made</h4>
+    <p class="muted" style="font-size:.9rem;">Relative contribution of each factor to your prediction:</p>
+    {% for f in explanation.feature_importance %}
+    <div style="margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; font-size:.85rem; margin-bottom:4px;">
+        <span>{{ f.feature }}</span><span class="mono">{{ (f.importance*100)|round(1) }}%</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" style="width:{{ (f.importance*100*4)|round(1) }}%;"></div></div>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if explanation.abnormal_params %}
+  <div class="card" style="margin-top:24px;">
+    <h4>Abnormal Parameters Detected</h4>
+    <table>
+      <thead><tr><th>Parameter</th><th>Value</th><th>Normal Range</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for p in explanation.abnormal_params %}
+        <tr>
+          <td>{{ p.label }}</td>
+          <td class="mono">{{ p.value }} {{ p.unit }}</td>
+          <td class="muted">{{ p.normal_range }}</td>
+          <td><span class="pill pill-moderate">{{ p.direction }} range</span></td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  <div class="grid grid-2" style="margin-top:24px;">
+    <div class="card">
+      <h4>Root Cause Analysis</h4>
+      <p style="font-weight:600; margin-bottom:4px;">{{ explanation.root_cause.main_issue }}</p>
+      <p class="muted" style="font-size:.88rem;">{{ explanation.root_cause.explanation }}</p>
+      {% if explanation.root_cause.contributing_factors %}
+      <p style="font-size:.85rem; font-weight:600; margin-bottom:4px;">Contributing factors:</p>
+      <ul style="font-size:.85rem; color:var(--muted); padding-left:18px;">
+        {% for c in explanation.root_cause.contributing_factors %}<li>{{ c }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+      <p style="font-size:.85rem;"><strong>Health impact:</strong> <span class="muted">{{ explanation.root_cause.health_impact }}</span></p>
+    </div>
+
+    <div class="card">
+      <h4>Personalized Recommendations</h4>
+      {% for rec in explanation.recommendations %}
+      <div style="margin-bottom:14px; padding-bottom:14px; border-bottom:1px solid var(--border);">
+        <span class="pill pill-low">{{ rec.category }}</span>
+        <p style="font-size:.88rem; margin:8px 0 0;">{{ rec.text }}</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="text-center" style="margin-top:30px;">
+    <a href="{{ url_for('patient_dashboard') }}" class="btn btn-outline">Back to Dashboard</a>
+    <a href="{{ url_for('download_report', record_id=record['id']) }}" class="btn btn-primary">Download PDF Report</a>
+  </div>
+</div>
+{% endblock %}

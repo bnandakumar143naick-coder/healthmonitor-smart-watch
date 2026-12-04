@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}About - LifeTwin AI{% endblock %}
+{% block content %}
+<section class="section" style="padding-top:56px;">
+  <div class="container" style="max-width:820px;">
+    <span class="eyebrow" style="background:#E7F9F0; color:#0F9D58; border-color:#BEE8D0;">About the project</span>
+    <h1>An AI-based remote healthcare monitoring system built around explainability.</h1>
+    <p class="muted">Most health apps show you a number. LifeTwin AI shows you the number, the confidence
+      behind it, which of your vitals caused it, the likely root cause, and what to do next -
+      so predictions are useful instead of just alarming.</p>
+
+    <div class="grid grid-2" style="margin-top:40px;">
+      <div class="card-flat">
+        <h4>How prediction works</h4>
+        <p class="muted" style="font-size:.9rem;">A RandomForest classifier trained on clinically-derived reference
+          ranges scores 10 vitals - heart rate, blood pressure, SpO&#8322;, temperature, BMI, sleep, steps,
+          hydration and age - into four risk bands: Healthy, Low Risk, Moderate Risk, and High Risk.</p>
+      </div>
+      <div class="card-flat">
+        <h4>How explainability works</h4>
+        <p class="muted" style="font-size:.9rem;">The model's feature importances are combined with how far each
+          of your specific readings deviates from its healthy range, producing a per-patient breakdown of
+          exactly which vitals drove the prediction.</p>
+      </div>
+      <div class="card-flat">
+        <h4>Root cause analysis</h4>
+        <p class="muted" style="font-size:.9rem;">The most severe abnormal parameter is mapped to a plain-language
+          explanation of its likely physiological cause, plus any contributing factors and the overall health impact.</p>
+      </div>
+      <div class="card-flat">
+        <h4>Emergency alerts</h4>
+        <p class="muted" style="font-size:.9rem;">Critical thresholds (e.g. SpO&#8322; below 90%, systolic BP above
+          160) trigger an immediate alert to the patient's assigned doctor and emergency contact.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:40px;">
+      <h4>Disclaimer</h4>
+      <p class="muted" style="font-size:.88rem; margin:0;">LifeTwin AI is an academic / hackathon demonstration
+        project. It is not a certified medical device and predictions should never replace professional
+        medical diagnosis or advice.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Register - LifeTwin AI{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <h1 class="text-center">Create your account</h1>
+  <p class="muted text-center">Join LifeTwin AI as a patient or doctor</p>
+  <form method="POST" class="card" style="margin-top:24px;">
+
+    <div class="role-toggle">
+      <label><input type="radio" name="role" value="patient" checked onclick="toggleDoctorFields(false)"><span>Patient</span></label>
+      <label><input type="radio" name="role" value="doctor" onclick="toggleDoctorFields(true)"><span>Doctor</span></label>
+    </div>
+
+    <div class="form-group">
+      <label>Full Name</label>
+      <input type="text" name="name" required>
+    </div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" name="email" required>
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <input type="password" name="password" required minlength="6">
+    </div>
+
+    <div class="grid grid-2">
+      <div class="form-group">
+        <label>Age</label>
+        <input type="number" name="age" min="1" max="120">
+      </div>
+      <div class="form-group">
+        <label>Gender</label>
+        <select name="gender">
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid grid-2">
+      <div class="form-group">
+        <label>Phone</label>
+        <input type="text" name="phone">
+      </div>
+      <div class="form-group" id="heightField">
+        <label>Height (cm)</label>
+        <input type="number" name="height" step="0.1">
+      </div>
+    </div>
+
+    <div id="doctorFields" style="display:none;">
+      <div class="form-group">
+        <label>Specialization</label>
+        <input type="text" name="specialization" placeholder="e.g. General Physician, Cardiologist">
+      </div>
+    </div>
+
+    <div id="patientFields">
+      <div class="grid grid-2">
+        <div class="form-group">
+          <label>Emergency Contact Name</label>
+          <input type="text" name="emergency_contact_name">
+        </div>
+        <div class="form-group">
+          <label>Emergency Contact Email</label>
+          <input type="email" name="emergency_contact_email">
+        </div>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+  </form>
+  <p class="text-center muted" style="margin-top:18px;">Already have an account?
+    <a href="{{ url_for('login') }}" style="color:var(--teal); font-weight:600;">Login here</a>
+  </p>
+</div>
+
+<script>
+function toggleDoctorFields(isDoctor){
+  document.getElementById('doctorFields').style.display = isDoctor ? 'block' : 'none';
+  document.getElementById('patientFields').style.display = isDoctor ? 'none' : 'block';
+  document.getElementById('heightField').style.display = isDoctor ? 'none' : 'block';
+}
+</script>
+{% endblock %}

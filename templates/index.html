@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}LifeTwin AI - AI-Based Remote Healthcare Monitoring{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="container">
+    <span class="eyebrow">Preventive &middot; Predictive &middot; Personalized</span>
+    <h1>Your digital health twin, watching over you 24/7.</h1>
+    <p class="lead">LifeTwin AI turns everyday vitals - heart rate, SpO&#8322;, sleep, activity - into
+      explainable AI health predictions, root-cause analysis, and real-time emergency alerts for
+      patients and doctors alike.</p>
+    <div class="hero-actions">
+      <a href="{{ url_for('register') }}" class="btn btn-primary">Create your free account</a>
+      <a href="{{ url_for('about') }}" class="btn btn-light">How it works</a>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-item"><div class="num">13+</div><div class="label">Vitals tracked per check-in</div></div>
+      <div class="stat-item"><div class="num">4</div><div class="label">AI risk levels</div></div>
+      <div class="stat-item"><div class="num">&lt;1s</div><div class="label">Prediction turnaround</div></div>
+      <div class="stat-item"><div class="num">24/7</div><div class="label">Emergency alert monitoring</div></div>
+    </div>
+  </div>
+
+  <div class="ecg-wrap">
+    <svg viewBox="0 0 1200 120" width="100%" height="120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+      <polyline points="0,60 120,60 150,60 165,20 180,100 195,60 260,60 320,60 340,40 360,80 380,60 460,60
+                 520,60 540,60 555,20 570,100 585,60 650,60 710,60 730,40 750,80 770,60 850,60
+                 910,60 930,60 945,20 960,100 975,60 1040,60 1100,60 1120,40 1140,80 1160,60 1200,60"
+        fill="none" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.85">
+        <animate attributeName="stroke-dashoffset" from="2400" to="0" dur="6s" repeatCount="indefinite"/>
+      </polyline>
+    </svg>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 style="max-width:560px;">Built around how healthcare actually gets monitored remotely</h2>
+    <p class="muted" style="max-width:560px;">From data entry to doctor review, every step is designed to catch
+      problems earlier and explain exactly why.</p>
+
+    <div class="grid grid-3" style="margin-top:36px;">
+      <div class="card feature-card">
+        <div class="icon-badge">&#10084;</div>
+        <h4>Continuous Vitals Tracking</h4>
+        <p>Heart rate, blood pressure, SpO&#8322;, temperature, sleep, steps, water intake and more - logged in seconds.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="icon-badge">&#129504;</div>
+        <h4>Explainable AI Prediction</h4>
+        <p>Every risk prediction comes with a confidence score, feature importance, and a root-cause breakdown.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="icon-badge">&#9888;</div>
+        <h4>Emergency Alert System</h4>
+        <p>Abnormal readings automatically notify the assigned doctor and emergency contact by email.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="icon-badge">&#128202;</div>
+        <h4>Interactive Dashboards</h4>
+        <p>Weekly and monthly trend charts for every vital, plus an at-a-glance AI Health Score.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="icon-badge">&#128218;</div>
+        <h4>Personalized Recommendations</h4>
+        <p>Diet, exercise, sleep, and hydration guidance generated specifically from your abnormal parameters.</p>
+      </div>
+      <div class="card feature-card">
+        <div class="icon-badge">&#128196;</div>
+        <h4>Downloadable PDF Reports</h4>
+        <p>A full clinical-style report with predictions, XAI analysis, and recommendations - ready to share with your doctor.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" style="background:#fff;">
+  <div class="container">
+    <h2 class="text-center">Built for patients and doctors</h2>
+    <div class="grid grid-2" style="margin-top:32px;">
+      <div class="card-flat">
+        <h4>For Patients</h4>
+        <p class="muted">Register, log your vitals, and instantly see your AI-predicted health risk with a plain-language
+          explanation of why - plus what to do about it.</p>
+        <a href="{{ url_for('register') }}" class="btn btn-outline btn-sm">Register as Patient</a>
+      </div>
+      <div class="card-flat">
+        <h4>For Doctors</h4>
+        <p class="muted">Monitor every assigned patient's trends and AI predictions in one dashboard, and get
+          notified the moment a reading crosses a critical threshold.</p>
+        <a href="{{ url_for('register') }}" class="btn btn-outline btn-sm">Register as Doctor</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

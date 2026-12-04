@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard - LifeTwin AI{% endblock %}
+{% block content %}
+{% set pill_map = {'Healthy':'pill-healthy','Low Risk':'pill-low','Moderate Risk':'pill-moderate','High Risk':'pill-high'} %}
+
+<div class="dash-header">
+  <div class="container">
+    <div>
+      <h2 style="color:#fff; margin-bottom:2px;">Dr. {{ doctor.name }}</h2>
+      <p class="muted" style="color:#9FB3B8; margin:0;">{{ doctor.specialization or 'General Physician' }} &middot; Patient monitoring overview</p>
+    </div>
+  </div>
+</div>
+
+<div class="container" style="margin-top:-40px; margin-bottom:60px;">
+  <div class="dash-grid">
+    <div class="card">
+      <h4>Patients ({{ patients|length }})</h4>
+      <table>
+        <thead><tr><th>Name</th><th>Age/Gender</th><th>Latest Risk</th><th>Health Score</th><th></th></tr></thead>
+        <tbody>
+        {% for p in patients %}
+          <tr>
+            <td>{{ p.user.name }}</td>
+            <td class="muted">{{ p.user.age or '-' }} / {{ p.user.gender or '-' }}</td>
+            <td>
+              {% if p.prediction %}
+                <span class="pill {{ pill_map.get(p.prediction['risk_level'],'pill-low') }}">{{ p.prediction['risk_level'] }}</span>
+              {% else %}
+                <span class="muted">No data</span>
+              {% endif %}
+            </td>
+            <td class="mono">{{ p.prediction['health_score'] if p.prediction else '-' }}</td>
+            <td><a href="{{ url_for('doctor_view_patient', patient_id=p.user.id) }}" class="btn btn-sm btn-outline">View</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="empty-state">No patients assigned yet.</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h4>Recent Emergency Alerts</h4>
+      {% if recent_alerts %}
+        {% for a in recent_alerts %}
+        <div style="padding:10px 0; border-bottom:1px solid var(--border); font-size:.84rem;">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>{{ a['patient_name'] }}</strong>
+            <span class="pill pill-high">{{ a['severity'] }}</span>
+          </div>
+          <p class="muted" style="margin:4px 0 0;">{{ a['message'] }}</p>
+          <span class="muted" style="font-size:.75rem;">{{ a['created_at'] }}</span>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="empty-state">No alerts recorded.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
